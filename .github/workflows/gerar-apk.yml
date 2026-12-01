@@ -29,6 +29,27 @@ jobs:
           mkdir projeto
           unzip -q SamsungKeyboardProjeto.zip -d projeto
 
+      - name: Corrigir Java e Kotlin
+        working-directory: projeto
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          fix = """
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          """
+          if "compileOptions {" not in s:
+              s = s.replace("android {", "android {\n" + fix, 1)
+          p.write_text(s)
+          PY
+
       - name: Construir APK
         working-directory: projeto
         run: gradle --no-daemon assembleDebug
